@@ -1,5 +1,5 @@
 // Service worker aplikacji „Znajdź salę”: działanie offline (cache-first dla plików aplikacji).
-const CACHE = 'znajdz-sale-v2';
+const CACHE = 'znajdz-sale-v3';
 const ASSETS = [
   './',
   './index.html',
