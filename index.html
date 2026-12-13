@@ -13,10 +13,13 @@
 <title>Znajdź salę</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <style>
 :root{--teal:#0E746E;--teal2:#127D73;--chip:#360C0C;--olive:#B3BD4D;--target:#E0F41C;--target-line:#D23535;
   --free:#088A11;--busy:#973939;--grey:#D9D9D9;--bg:#F9F9F6;--ink:#000;--line:#230606}
 *{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#E7E9E4;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
@@ -109,6 +112,16 @@ button{cursor:pointer}
 .toast{position:absolute;left:50%;top:790px;transform:translateX(-50%);background:#14181C;color:#fff;font-size:13px;padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ulubione */
+.fav{position:absolute;left:5px;top:10px;width:32px;height:32px;font-size:21px;line-height:32px;text-align:center;color:#6B6B6B}
+.fav[aria-pressed=true]{color:#9A6700}
+.navfav{position:absolute;right:14px;top:14px;height:34px;padding:0 12px;border-radius:99px;border:1px solid #000;background:#fff;font-size:12px}
+.navfav[aria-pressed=true]{background:#FFF3C8;border-color:#9A6700;color:#5C3D00}
+.recent button.fv{border-color:#9A6700;background:#FFF3C8}
+.err.ok{color:var(--teal)}
+/* lokalizacja z kodu QR */
+.here{position:absolute;right:24px;top:46px;height:30px;padding:0 6px 0 12px;border-radius:99px;background:rgba(14,116,110,.12);color:var(--teal);font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}
+.here button{width:24px;height:24px;font-size:16px;color:var(--teal)}
 </style>
 </head>
 <body>
@@ -118,6 +131,7 @@ button{cursor:pointer}
 <section class="v" id="v-start" aria-label="Start">
   <h1 class="abs h34" style="left:57px;top:40px">Witaj!</h1>
   <p class="abs t12 muted" style="left:62px;top:86px">Dokąd chcesz dotrzeć?</p>
+  <div class="here" id="here" hidden><span id="hereTxt"></span><button id="hereX" aria-label="Usuń lokalizację">×</button></div>
   <label class="search" style="top:118px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
     <span class="vh">Numer lub nazwa sali</span><input id="qs" type="text" inputmode="search" placeholder="Wpisz numer sali, np. 2.14" autocomplete="off" enterkeyhint="search"><button class="clr" type="button" aria-label="Wyczyść">×</button></label>
   <div id="startHome">
@@ -186,8 +200,12 @@ button{cursor:pointer}
     <p class="abs t12 muted" style="left:30px;top:66px" id="userMeta">Student</p>
     <button class="btn" id="logout" type="button">Wyloguj się</button>
   </div>
-  <div class="tip"><p class="abs" style="left:24px;top:30px;font-size:16px">Wskazówka</p>
-    <p class="abs t12 muted" style="left:20px;top:66px;width:296px;font-style:italic">Wpisz numer sali na ekranie Start albo wybierz salę z listy, a potem naciśnij „Prowadź”, aby zobaczyć trasę.</p></div>
+  <div class="tip" id="tip"><p class="abs" style="left:24px;top:30px;font-size:16px">Wskazówka</p>
+    <p class="abs t12 muted" style="left:20px;top:62px;width:296px;font-style:italic">Wpisz numer sali na ekranie Start albo wybierz salę z listy i naciśnij „Prowadź”. Po zalogowaniu gwiazdką ☆ dodasz salę do ulubionych.</p></div>
+  <div id="favBox" hidden>
+    <p class="lbl" style="top:396px" id="favLbl">Ulubione sale</p>
+    <div class="list" style="top:426px;height:430px;padding-bottom:16px" id="favList"></div>
+  </div>
 </section>
 
 <nav class="bar" id="bar" aria-label="Nawigacja główna">
@@ -263,7 +281,8 @@ function statusHtml(r){
   return r.st === 'free' ? `<p class="st free"><i></i>Wolna do ${r.until}</p>` : `<p class="st busy"><i></i>Zajęta do ${r.until}</p>`;
 }
 function cardHtml(r){
-  return `<div class="card"><h3>${r.name}</h3><p class="w">${B[r.b]} - ${FLOOR(r.f)}</p>${statusHtml(r)}
+  const on = isFav(r.id);
+  return `<div class="card"><button class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}: ${r.name}">${on ? '★' : '☆'}</button><h3>${r.name}</h3><p class="w">${B[r.b]} - ${FLOOR(r.f)}</p>${statusHtml(r)}
     <button class="go" data-room="${r.id}" aria-label="Prowadź do: ${r.name}">Prowadź</button></div>`;
 }
 function emptyHtml(q){
@@ -286,6 +305,7 @@ function show(v){
   if (v === 'profil') renderProfile();
 }
 document.addEventListener('click', e => {
+  const fv = e.target.closest('[data-fav]'); if (fv) { e.preventDefault(); toggleFav(fv.dataset.fav); return; }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); show(g.dataset.go); return; }
   const r = e.target.closest('[data-room]'); if (r) { e.preventDefault(); navigateTo(r.dataset.room); }
 });
@@ -302,9 +322,13 @@ function renderStart(){
     return;
   }
   const rec = store.get('zs_recent') || [];
-  $('#recentLbl').textContent = rec.length ? 'Ostatnio szukane' : 'Często szukane';
-  const chips = rec.length ? rec : ['2.14', 'Aula C', 'Dziekanat'];
-  $('#recent').innerHTML = chips.slice(0, 4).map(c => `<button data-q="${esc(c)}">${esc(c)}</button>`).join('');
+  const favRooms = favs.map(id => ROOMS.find(x => x.id === id)).filter(Boolean);
+  $('#recentLbl').textContent = favRooms.length ? (rec.length ? 'Ulubione i ostatnie' : 'Ulubione') : rec.length ? 'Ostatnio szukane' : 'Często szukane';
+  const chips = rec.length || favRooms.length ? rec : ['2.14', 'Aula C', 'Dziekanat'];
+  const favHtml = favRooms.map(r => `<button class="fv" data-room="${r.id}" aria-label="Ulubiona: ${r.name}">★ ${esc(label(r))}</button>`);
+  const recHtml = chips.filter(c => !favRooms.some(r => label(r) === c)).map(c => `<button data-q="${esc(c)}">${esc(c)}</button>`);
+  $('#recent').innerHTML = favHtml.concat(recHtml).slice(0, 4).join('');
+  renderHere();
   const free = ROOMS.filter(r => r.st === 'free').sort((a, b) => (FEATURED.indexOf(b.id) > -1) - (FEATURED.indexOf(a.id) > -1) || FEATURED.indexOf(a.id) - FEATURED.indexOf(b.id));
   $('#freeList').innerHTML = free.slice(0, 3).map(cardHtml).join('');
   $('#moreFree').textContent = `Wszystkie wolne (${free.length}) →`;
@@ -363,36 +387,137 @@ function openFloor(code){
   show('map');
 }
 document.querySelectorAll('[data-floor]').forEach(btn => btn.onclick = () => openFloor(btn.dataset.floor));
+const label = r => r.id.match(/^\d/) ? r.id : r.name;
 function remember(r){
-  const label = r.id.match(/^\d/) ? r.id : r.name;
-  const rec = (store.get('zs_recent') || []).filter(x => x !== label); rec.unshift(label); store.set('zs_recent', rec.slice(0, 4));
+  const rec = (store.get('zs_recent') || []).filter(x => x !== label(r)); rec.unshift(label(r)); store.set('zs_recent', rec.slice(0, 4));
 }
 function navigateTo(id){
   const r = ROOMS.find(x => x.id === id); if (!r) return;
   if (cur !== 'map') mapReturn = cur;
   remember(r); setHead(r.b, r.f); drawFloor(r.b, r.f, r);
-  const step2 = r.f === 0 ? 'Zostań na parterze' : 'Skieruj się na: piętro ' + r.f;
+  const h = getHere(); let step1 = 'Wejdź głównym wejściem do: ' + B[r.b], min = r.min;
+  let step2 = r.f === 0 ? 'Zostań na parterze' : 'Skieruj się na: piętro ' + r.f;
+  if (h && h.b === r.b) {
+    step1 = 'Jesteś w: ' + B[r.b] + ', ' + (h.f === 0 ? 'wejście główne' : FLOOR(h.f));
+    if (h.f === r.f) step2 = 'Jesteś już na właściwym piętrze (' + FLOOR(r.f) + ')';
+  } else if (h) { step1 = 'Wyjdź z: ' + B[h.b] + ' i przejdź do: ' + B[r.b]; min += 2; }
+  const on = isFav(r.id);
   $('#mapBottom').innerHTML = `<div class="navcard"><h3>${r.name}</h3>
-      <p class="meta"><span>${B[r.b]}</span><span>${FLOOR(r.f)}</span><span>ok. ${r.min} min pieszo</span></p>
-      <ol><li><b>1</b>Wejdź głównym wejściem do: ${B[r.b]}</li><li><b>2</b>${step2}</li><li><b>3</b>Kieruj się korytarzem do: ${r.name}</li></ol></div>
+      <button class="navfav" data-fav="${r.id}" aria-pressed="${on}">${on ? '★ W ulubionych' : '☆ Do ulubionych'}</button>
+      <p class="meta"><span>${B[r.b]}</span><span>${FLOOR(r.f)}</span><span>ok. ${min} min pieszo</span></p>
+      <ol><li><b>1</b>${step1}</li><li><b>2</b>${step2}</li><li><b>3</b>Kieruj się korytarzem do: ${r.name}</li></ol></div>
     <button class="bigbtn" id="endNav">Zakończ nawigację</button>`;
   $('#endNav').onclick = () => { toast('Jesteś na miejscu: ' + r.name); show(mapReturn === 'map' ? 'start' : mapReturn); };
   show('map');
 }
 $('#mapBack').onclick = () => show(mapReturn === 'map' ? 'plan' : mapReturn);
 
-/* ---------- profil ---------- */
-function renderProfile(){
-  const em = store.get('zs_user');
-  $('#guest').hidden = !!em; $('#user').hidden = !em; $('#err').textContent = '';
-  if (em) { const nr = em.split('@')[0]; $('#userName').textContent = 'Witaj, ' + nr; $('#userMeta').textContent = 'Student · ' + em; }
+/* ---------- konto i ulubione: baza Supabase albo tryb lokalny ---------- */
+// Gdy w config.js są dane projektu Supabase, konta i ulubione są w bazie (logowanie linkiem na mail studencki).
+// Bez konfiguracji aplikacja działa w trybie lokalnym: konto i ulubione zapisuje tylko ta przeglądarka.
+const CFG = window.ZS_CONFIG || {};
+const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const sb = CLOUD && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+const EMAIL_RE = /^[^\s@]+@student\.[a-z0-9.-]+\.[a-z]{2,}$/;
+let user = null;   // { id, email }
+let favs = [];     // id ulubionych sal, w kolejności dodania
+const isFav = id => favs.includes(id);
+
+function cachedUser(){
+  const u = store.get('zs_user');
+  if (typeof u === 'string') return CLOUD ? null : { id: 'local:' + u, email: u };   // zapis ze starszej wersji
+  if (!u || !u.email || (CLOUD && u.id.startsWith('local:'))) return null;
+  return u;
 }
-$('#guest').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('#email').value.trim().toLowerCase();
-  if (!/^[^\s@]+@student\.[a-z0-9.-]+\.[a-z]{2,}$/.test(v)) { $('#err').textContent = 'Nieprawidłowy adres e-mail. Użyj adresu studenckiego, np. 109517@student.san.edu.pl'; return; }
-  store.set('zs_user', v); renderProfile(); toast('Zalogowano');
+function setUser(u){ user = u ? { id: u.id, email: u.email } : null; store.set('zs_user', user); }
+
+async function loadFavs(){
+  if (!user) { favs = []; refresh(); return; }
+  const key = 'zs_fav:' + user.id;
+  favs = store.get(key) || [];          // najpierw kopia z pamięci, żeby lista była od razu (także offline)
+  refresh();
+  if (!sb || user.id.startsWith('local:')) return;
+  const { data, error } = await sb.from('favorites').select('room_id').order('created_at');
+  if (error) { toast('Nie udało się pobrać ulubionych'); return; }
+  favs = data.map(x => x.room_id); store.set(key, favs); refresh();
+}
+async function toggleFav(id){
+  const r = ROOMS.find(x => x.id === id); if (!r) return;
+  if (!user) { toast('Zaloguj się, aby dodawać ulubione'); show('profil'); $('#email').focus(); return; }
+  const add = !isFav(id), before = favs.slice(), key = 'zs_fav:' + user.id;
+  favs = add ? favs.concat(id) : favs.filter(x => x !== id);
+  store.set(key, favs); refresh();
+  toast(add ? 'Dodano do ulubionych: ' + r.name : 'Usunięto z ulubionych: ' + r.name);
+  if (!sb || user.id.startsWith('local:')) return;
+  const { error } = add ? await sb.from('favorites').insert({ room_id: id })
+                        : await sb.from('favorites').delete().eq('room_id', id);
+  if (error) { favs = before; store.set(key, favs); refresh(); toast('Brak połączenia z bazą – spróbuj ponownie'); }
+}
+function refresh(){   // odświeża widoczny ekran po zmianie konta albo ulubionych
+  if (cur === 'start') renderStart();
+  if (cur === 'sale') renderAll();
+  if (cur === 'profil') renderProfile(false);
+  if (cur === 'map') document.querySelectorAll('#mapBottom [data-fav]').forEach(b => {
+    const on = isFav(b.dataset.fav);
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '★ W ulubionych' : '☆ Do ulubionych';
+  });
+}
+
+/* ---------- profil ---------- */
+function renderProfile(clearMsg = true){
+  $('#guest').hidden = !!user; $('#user').hidden = !user; $('#tip').hidden = !!user; $('#favBox').hidden = !user;
+  if (clearMsg) { $('#err').textContent = ''; $('#err').className = 'err'; }
+  if (!user) return;
+  $('#userName').textContent = 'Witaj, ' + user.email.split('@')[0];
+  $('#userMeta').textContent = user.email + (user.id.startsWith('local:') ? ' · konto lokalne' : '');
+  const rows = favs.map(id => ROOMS.find(x => x.id === id)).filter(Boolean);
+  $('#favLbl').textContent = `Ulubione sale (${rows.length})`;
+  $('#favList').innerHTML = rows.length ? rows.map(cardHtml).join('')
+    : '<div class="empty"><b>Nie masz jeszcze ulubionych sal</b>Dotknij gwiazdki ☆ przy sali na liście albo „☆ Do ulubionych” na ekranie trasy.</div>';
+}
+$('#guest').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('#email').value.trim().toLowerCase(), err = $('#err'); err.className = 'err';
+  if (!EMAIL_RE.test(v)) { err.textContent = 'Nieprawidłowy adres e-mail. Użyj adresu studenckiego, np. 109517@student.san.edu.pl'; return; }
+  if (!CLOUD) { setUser({ id: 'local:' + v, email: v }); renderProfile(); loadFavs(); toast('Zalogowano'); return; }
+  if (!sb) { err.textContent = 'Brak połączenia z internetem. Spróbuj ponownie później.'; return; }
+  err.textContent = 'Wysyłanie linku…';
+  const { error } = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname } });
+  if (error) { err.textContent = 'Nie udało się wysłać linku. Spróbuj ponownie za chwilę.'; return; }
+  err.className = 'err ok'; err.textContent = 'Wysłaliśmy link logowania na ' + v + '. Otwórz go na tym urządzeniu.';
 });
-$('#logout').onclick = () => { store.set('zs_user', null); $('#email').value = ''; renderProfile(); };
+$('#logout').onclick = async () => {
+  if (sb && user && !user.id.startsWith('local:')) await sb.auth.signOut();
+  setUser(null); favs = []; $('#email').value = ''; renderProfile(); toast('Wylogowano');
+};
+function initAuth(){
+  user = cachedUser(); loadFavs();
+  if (!sb) return;
+  sb.auth.onAuthStateChange((ev, session) => {
+    const u = session ? session.user : null;
+    if ((u ? u.id : null) === (user ? user.id : null)) return;
+    setTimeout(() => { setUser(u); if (u) toast('Zalogowano: ' + u.email); loadFavs(); }, 0);   // bez zapytań do bazy wewnątrz tego zdarzenia
+  });
+}
+
+/* ---------- „Jestem tutaj”: lokalizacja z kodu QR ---------- */
+// Kod QR przy wejściu albo schodach otwiera adres z parametrem ?tu=A (wejście do budynku A) lub ?tu=A2 (piętro 2).
+// Lokalizacja jest zapisywana tylko w telefonie i wygasa po 30 minutach.
+const HERE_TTL = 30 * 60 * 1000;
+function readQr(){
+  const u = new URL(location.href), t = (u.searchParams.get('tu') || '').toUpperCase();
+  if (!t) return;
+  u.searchParams.delete('tu'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+  const m = t.match(/^([ABC])([0-2])?$/); if (!m) return;
+  const b = m[1], f = +(m[2] || 0);
+  if (!ROOMS.some(r => r.b === b && r.f === f)) return;
+  store.set('zs_here', { b, f, t: Date.now() });
+  setTimeout(() => toast('📍 Jesteś: ' + hereText(getHere())), 300);
+}
+function getHere(){ const h = store.get('zs_here'); return h && Date.now() - h.t < HERE_TTL ? h : null; }
+function hereText(h){ return B[h.b] + ', ' + (h.f === 0 ? 'wejście' : FLOOR(h.f)); }
+function renderHere(){ const h = getHere(); $('#here').hidden = !h; if (h) $('#hereTxt').textContent = '📍 ' + hereText(h); }
+$('#hereX').onclick = () => { store.set('zs_here', null); renderHere(); };
 
 /* ---------- czat ---------- */
 function closeChat(){ $('#chat').classList.remove('on'); }
@@ -407,7 +532,9 @@ document.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => {
 const screen = $('#screen');
 function fit(){ screen.style.transform = 'scale(' + Math.min(innerWidth / 440, innerHeight / 956) + ')'; }
 addEventListener('resize', fit); addEventListener('orientationchange', fit); fit();
+readQr();
 show('start');
+initAuth();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
