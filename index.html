@@ -72,11 +72,11 @@ button{cursor:pointer}
 .bar button[aria-current=page]{color:var(--teal);font-weight:700}
 /* czat */
 .fab{position:absolute;left:370px;top:780px;width:58px;height:58px;border-radius:50%;background:var(--teal);box-shadow:0 4px 4px rgba(0,0,0,.25);display:grid;place-items:center;z-index:5}
-.chat{position:absolute;left:180px;top:468px;width:225px;height:296px;background:var(--bg);border:1px solid #E2E2E0;border-radius:16px;box-shadow:0 4px 4px rgba(0,0,0,.25);overflow:hidden;display:none;z-index:6}
+.chat{position:absolute;left:180px;top:425px;width:225px;height:339px;background:var(--bg);border:1px solid #E2E2E0;border-radius:16px;box-shadow:0 4px 4px rgba(0,0,0,.25);overflow:hidden;display:none;z-index:6}
 .chat.on{display:block}
 .chat .hd{height:52px;background:rgba(14,116,110,.5);font-size:12px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 51px}
 .chat .hd button{font-size:18px;width:28px;height:28px}
-.chat .bx{position:absolute;left:16px;top:82px;width:195px;height:192px;border-radius:16px;background:rgba(217,217,217,.16);padding:8px 14px;font-size:12px;line-height:1.25}
+.chat .bx{position:absolute;left:16px;top:82px;width:195px;height:235px;border-radius:16px;background:rgba(217,217,217,.16);padding:8px 14px;font-size:12px;line-height:1.25}
 .chat .op{display:block;width:170px;height:35px;margin:8px 0 0 -8px;border-radius:12px;background:var(--grey);text-align:left;padding:0 14px;font-size:12px}
 /* mapa i trasa */
 .back{position:absolute;left:33px;top:38px;width:87px;height:44px;border-radius:20px;background:rgba(217,217,217,.5);border:1px solid rgba(0,0,0,.5);font-size:14px}
@@ -101,8 +101,34 @@ button{cursor:pointer}
 .hint{position:absolute;left:34px;top:668px;width:372px;font-size:16px;line-height:1.4;opacity:.6}
 /* plan budynku */
 .bld{position:absolute;left:21px;width:380px;background:rgba(217,217,217,.5);border:1px solid var(--teal);border-radius:16px}
-.bld h3{position:absolute;left:31px;top:19px;font-size:18px}
-.fl{position:absolute;left:55px;width:242px;height:68px;border-radius:12px;background:var(--teal2);color:#fff;font-size:18px}
+.bld h3{position:absolute;left:31px;top:12px;font-size:18px}
+.fl{position:absolute;left:55px;width:270px;height:56px;border-radius:12px;background:var(--teal2);color:#fff;font-size:18px}
+/* plan kampusu */
+.kp-b{cursor:pointer}
+.kp-b rect{fill:var(--olive);stroke:#6E7628;stroke-width:1.5}
+.kp-b text{fill:#14181C;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.kp-b.from rect{fill:#BFE3DF;stroke:var(--teal);stroke-width:3}
+.kp-b.to rect{fill:var(--target);stroke:var(--target-line);stroke-width:3}
+.kp-b:focus-visible rect{stroke:#000;stroke-width:4}
+.kp-b{outline:0}
+.leg{fill:none;stroke:var(--target-line);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.kp-row{position:absolute;left:19px;width:402px;display:flex;align-items:center;gap:8px;font-size:14px}
+.kp-row span{width:50px;font-weight:700}
+.kp-row button{flex:1;height:40px;border-radius:99px;background:var(--grey);border:1px solid #000;font-size:14px}
+.kp-row button[aria-pressed=true]{background:var(--chip);border-color:var(--chip);color:#fff}
+.kp-card{position:absolute;left:11px;top:726px;width:418px;height:126px;background:var(--grey);border-radius:6px;padding:10px 16px;font-size:13px}
+.kp-card h3{font-size:16px;margin-bottom:6px}
+.kp-card ol{list-style:none;display:flex;flex-direction:column;gap:4px}
+.kp-card li{display:flex;gap:8px;line-height:17px}
+.kp-card li b{flex:none;width:17px;height:17px;border:1px solid #000;border-radius:50%;font-size:10px;line-height:15px;text-align:center;font-weight:400}
+.kp-step{position:absolute;left:11px;top:636px;width:418px;height:194px;background:var(--grey);border-radius:6px;padding:20px 22px}
+.kp-step p{font-size:14px}
+.kp-step h3{font-size:22px;line-height:1.3;margin-top:10px}
+.kp-two{position:absolute;left:19px;top:862px;width:402px;display:flex;gap:12px}
+.kp-two button{height:62px;border-radius:12px;font-size:18px;flex:1;background:var(--teal);color:#fff}
+.kp-two button.sec{background:none;border:1px solid var(--teal);color:var(--teal)}
+.kp-two button:disabled{opacity:.4;cursor:default}
+.navcard li .kp-link{height:26px;margin:-5px 0;padding:0 10px;border-radius:99px;background:var(--teal);color:#fff;font-size:12px;white-space:nowrap}
 /* profil */
 .pcard{position:absolute;left:41px;top:209px;width:372px;height:152px;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:18px}
 .pcard input{position:absolute;left:19px;top:62px;width:315px;height:31px;border-radius:12px;background:rgba(217,217,217,.2);padding:0 12px;font-size:12px;outline:0}
@@ -163,16 +189,18 @@ button{cursor:pointer}
 <!-- ============ PLAN ============ -->
 <section class="v" id="v-plan" aria-label="Plan budynku">
   <h1 class="abs h34" style="left:55px;top:39px">Plan budynku</h1>
-  <p class="abs t12 muted" style="left:60px;top:92px">Dostępne kondygnacje</p>
-  <div class="bld" style="top:119px;height:318px"><h3>Budynek A</h3>
-    <button class="fl" style="top:79px" data-floor="A0">Otwórz mapę parter</button>
-    <button class="fl" style="top:158px" data-floor="A1">Otwórz mapę piętra 1</button>
-    <button class="fl" style="top:237px" data-floor="A2">Otwórz mapę piętra 2</button></div>
-  <div class="bld" style="top:444px;height:242px"><h3>Budynek B</h3>
-    <button class="fl" style="top:80px" data-floor="B0">Otwórz mapę parter</button>
-    <button class="fl" style="top:159px" data-floor="B1">Otwórz mapę piętra 1</button></div>
-  <div class="bld" style="top:706px;height:146px"><h3>Budynek C</h3>
-    <button class="fl" style="top:60px" data-floor="C0">Otwórz mapę parter</button></div>
+  <p class="abs t12 muted" style="left:60px;top:88px">Dostępne kondygnacje i plan kampusu</p>
+  <div class="bld" style="top:119px;height:242px"><h3>Budynek A</h3>
+    <button class="fl" style="top:44px" data-floor="A0">Otwórz mapę parter</button>
+    <button class="fl" style="top:108px" data-floor="A1">Otwórz mapę piętra 1</button>
+    <button class="fl" style="top:172px" data-floor="A2">Otwórz mapę piętra 2</button></div>
+  <div class="bld" style="top:373px;height:178px"><h3>Budynek B</h3>
+    <button class="fl" style="top:44px" data-floor="B0">Otwórz mapę parter</button>
+    <button class="fl" style="top:108px" data-floor="B1">Otwórz mapę piętra 1</button></div>
+  <div class="bld" style="top:563px;height:114px"><h3>Budynek C</h3>
+    <button class="fl" style="top:44px" data-floor="C0">Otwórz mapę parter</button></div>
+  <div class="bld" style="top:689px;height:114px"><h3>Plan kampusu</h3>
+    <button class="fl" style="top:44px" id="openKampus">Trasa między budynkami</button></div>
 </section>
 
 <!-- ============ MAPA / TRASA ============ -->
@@ -182,6 +210,14 @@ button{cursor:pointer}
   <div class="map"><span class="abs" style="left:17px;top:7px;font-size:15px" id="mapF"></span>
     <svg id="mapSvg" viewBox="0 160 440 460" aria-label="Mapa piętra"></svg></div>
   <div id="mapBottom"></div>
+</section>
+
+<!-- ============ PLAN KAMPUSU ============ -->
+<section class="v" id="v-kampus" aria-label="Plan kampusu">
+  <button class="back" id="kpBack">← wróć</button>
+  <h2 class="abs" style="left:13px;top:120px;font-size:24px;font-weight:400">Plan kampusu</h2>
+  <div class="map"><svg id="kpSvg" viewBox="0 0 440 460" aria-label="Plan kampusu"></svg></div>
+  <div id="kpBottom"></div>
 </section>
 
 <!-- ============ PROFIL ============ -->
@@ -221,6 +257,7 @@ button{cursor:pointer}
   <div class="bx">Wybierz jedną z poniższych opcji, aby kontynuować:
     <button class="op" data-chat="search">🗺️ Nawiguj do sali</button>
     <button class="op" data-chat="plan">🏢 Pokaż plan budynku</button>
+    <button class="op" data-chat="kampus">🧭 Plan kampusu</button>
     <button class="op" data-chat="profil">⚙️ Ustawienia profilu</button>
   </div>
 </div>
@@ -295,7 +332,7 @@ let cur = 'start', prev = 'start';
 function show(v){
   if (v !== 'map') prev = v;
   document.querySelectorAll('.v').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  const full = v === 'map';
+  const full = v === 'map' || v === 'kampus';
   $('#bar').style.display = full ? 'none' : '';
   $('#fab').style.display = (v === 'start') ? '' : 'none';
   document.querySelectorAll('#bar button').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
@@ -400,17 +437,130 @@ function navigateTo(id){
   if (h && h.b === r.b) {
     step1 = 'Jesteś w: ' + B[r.b] + ', ' + (h.f === 0 ? 'wejście główne' : FLOOR(h.f));
     if (h.f === r.f) step2 = 'Jesteś już na właściwym piętrze (' + FLOOR(r.f) + ')';
-  } else if (h) { step1 = 'Wyjdź z: ' + B[h.b] + ' i przejdź do: ' + B[r.b]; min += 2; }
+  } else if (h) { step1 = 'Wyjdź z: ' + B[h.b] + ' i przejdź do: ' + B[r.b]; min += kpMin(h.b, r.b);
+    step1 += ` <button class="kp-link" id="kpFromRoom">Pokaż drogę</button>`; }
   const on = isFav(r.id);
   $('#mapBottom').innerHTML = `<div class="navcard"><h3>${r.name}</h3>
       <button class="navfav" data-fav="${r.id}" aria-pressed="${on}">${on ? '★ W ulubionych' : '☆ Do ulubionych'}</button>
       <p class="meta"><span>${B[r.b]}</span><span>${FLOOR(r.f)}</span><span>ok. ${min} min pieszo</span></p>
       <ol><li><b>1</b>${step1}</li><li><b>2</b>${step2}</li><li><b>3</b>Kieruj się korytarzem do: ${r.name}</li></ol></div>
     <button class="bigbtn" id="endNav">Zakończ nawigację</button>`;
+  if ($('#kpFromRoom')) $('#kpFromRoom').onclick = () => openKampus(h.b, r.b, r.id);
   $('#endNav').onclick = () => { toast('Jesteś na miejscu: ' + r.name); show(mapReturn === 'map' ? 'start' : mapReturn); };
   show('map');
 }
 $('#mapBack').onclick = () => show(mapReturn === 'map' ? 'plan' : mapReturn);
+
+/* ---------- plan kampusu: trasa z budynku do budynku ---------- */
+// Układ działki jest przykładowy, tak jak plany pięter. Żeby go zmienić, popraw współrzędne w KP_BLD i KP_NODES.
+const KP_NAME = { G:'Brama główna', ...B };
+const KP_BLD = { A:[36,56,150,114], B:[270,56,134,134], C:[36,262,130,100] };   // [x, y, szerokość, wysokość]
+// punkty alejek: [x, y, następny punkt w stronę środka kampusu]; A, B, C to wejścia do budynków, G to brama
+const KP_NODES = { A:[111,170,'a'], a:[111,225,'x'], B:[337,190,'b'], b:[337,225,'x'], C:[166,312,'c'], c:[220,312,'x'], G:[220,414,'c'], x:[220,225,null] };
+const KP_PX_MIN = 150;   // tyle jednostek planu przechodzi się w minutę
+let kp = { from:'G', to:null, step:-1, room:null, ret:'plan' };
+
+function kpPath(from, to){
+  const up = n => { const p = [n]; while (KP_NODES[n][2]) p.push(n = KP_NODES[n][2]); return p; };
+  const a = up(from), b = up(to), meet = a.find(n => b.includes(n));
+  return a.slice(0, a.indexOf(meet) + 1).concat(b.slice(0, b.indexOf(meet)).reverse()).map(n => KP_NODES[n].slice(0, 2));
+}
+function kpLegs(from, to){   // odcinki między zakrętami
+  const legs = [], dir = (p, q) => [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])];
+  const pts = kpPath(from, to);
+  for (let i = 1; i < pts.length; i++) {
+    const d = dir(pts[i-1], pts[i]), l = legs[legs.length - 1];
+    if (l && l.d[0] === d[0] && l.d[1] === d[1]) l.q = pts[i]; else legs.push({ p:pts[i-1], q:pts[i], d });
+  }
+  legs.forEach((l, i) => {
+    const last = i === legs.length - 1;
+    const end = to === 'G' ? 'do bramy głównej' : 'do wejścia: ' + KP_NAME[to];
+    if (!i) { l.t = (from === 'G' ? 'Wejdź przez bramę główną' : 'Wyjdź z: ' + KP_NAME[from]) + ' i idź prosto' + (last ? ' ' + end : ''); return; }
+    const o = legs[i-1].d, right = o[0] * l.d[1] - o[1] * l.d[0] > 0;
+    l.t = 'Skręć w ' + (right ? 'prawo' : 'lewo') + ' i idź ' + (last ? end : 'alejką');
+  });
+  return legs;
+}
+function kpMin(from, to){
+  return Math.max(1, Math.ceil(kpLegs(from, to).reduce((s, l) => s + Math.abs(l.q[0] - l.p[0]) + Math.abs(l.q[1] - l.p[1]), 0) / KP_PX_MIN));
+}
+function openKampus(from, to, room){
+  const h = getHere();
+  kp = { from: from || (h ? h.b : 'G'), to: to || null, step:-1, room: room || null, ret: room ? mapReturn : cur };
+  renderKampus(); show('kampus');
+}
+function kpPick(k, id){   // k: 'from' albo 'to'
+  const other = k === 'from' ? 'to' : 'from';
+  if (kp[other] === id) kp[other] = kp[k] === id ? null : kp[k];
+  if (!kp.from) kp.from = 'G';
+  kp[k] = id; kp.room = null; renderKampus();
+}
+function kpTap(id){
+  if (kp.step >= 0) return;
+  if (id === kp.from) { toast('Tu zaczynasz. Wybierz inny budynek jako cel.'); return; }
+  kpPick('to', id);
+}
+function drawKampus(legs){
+  const svg = $('#kpSvg'); svg.innerHTML = '';
+  const txt = (x, y, t, size, parent, extra) => { el('text', {x, y, 'font-size':size, 'text-anchor':'middle', 'dominant-baseline':'central', ...extra}, parent || svg).textContent = t; };
+  el('defs', {}, svg).innerHTML = '<marker id="kpArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#0E746E" stroke-width="2"/></marker>';
+  el('rect', {x:12, y:14, width:416, height:400, rx:14, fill:'#DDE8D3', stroke:'#7C8B6C', 'stroke-width':2, 'stroke-dasharray':'8 5'}, svg);
+  el('rect', {x:0, y:424, width:440, height:36, fill:'#C4C6C4'}, svg); txt(70, 442, 'ulica', 12);
+  // alejki
+  for (const n in KP_NODES) { const [x, y, to] = KP_NODES[n]; if (to) el('line', {x1:x, y1:y, x2:KP_NODES[to][0], y2:KP_NODES[to][1], stroke:'#FBFAF4', 'stroke-width':20, 'stroke-linecap':'round'}, svg); }
+  el('line', {x1:220, y1:404, x2:220, y2:430, stroke:'#FBFAF4', 'stroke-width':20}, svg);
+  // parking i zieleń
+  el('rect', {x:276, y:284, width:128, height:96, rx:8, fill:'#CFD2CF'}, svg); txt(340, 332, 'Parking', 14);
+  [[232,60],[232,110],[210,150],[400,232],[30,232],[60,395],[110,395],[160,395],[262,262],[300,262],[400,262]].forEach(([cx, cy]) => el('circle', {cx, cy, r:9, fill:'#9DBB85'}, svg));
+  for (const id in KP_BLD) {
+    const [x, y, w, h] = KP_BLD[id], role = id === kp.from ? 'Start' : id === kp.to ? 'Cel' : '';
+    const g = el('g', {class:'kp-b' + (id === kp.from ? ' from' : id === kp.to ? ' to' : ''), role:'button', tabindex:0, 'aria-label':'Wybierz cel: ' + B[id] + (role ? ' (' + role.toLowerCase() + ')' : '')}, svg);
+    el('rect', {x, y, width:w, height:h, rx:12}, g);
+    txt(x + w/2, y + h/2 - (role ? 9 : 0), B[id], 18, g); if (role) txt(x + w/2, y + h/2 + 14, role, 13, g, {'font-weight':700});
+    g.addEventListener('click', () => kpTap(id));
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); kpTap(id); } });
+  }
+  txt(284, 405, 'Brama główna', 12);
+  if (!legs) { const [x, y] = KP_NODES[kp.from]; el('circle', {cx:x, cy:y, r:8, class:'me'}, svg); return; }
+  el('polyline', {points:[legs[0].p, ...legs.map(l => l.q)].map(p => p.join(',')).join(' '), class:'route', 'marker-end':'url(#kpArr)'}, svg);
+  const l = legs[Math.max(0, kp.step)];
+  if (kp.step >= 0) el('line', {x1:l.p[0], y1:l.p[1], x2:l.q[0], y2:l.q[1], class:'leg'}, svg);
+  el('circle', {cx:l.p[0], cy:l.p[1], r:8, class:'me'}, svg);
+}
+function renderKampus(){
+  const legs = kp.to ? kpLegs(kp.from, kp.to) : null, box = $('#kpBottom');
+  drawKampus(legs);
+  if (kp.step >= 0) {
+    const last = kp.step === legs.length - 1;
+    box.innerHTML = `<div class="kp-step" aria-live="polite"><p>${KP_NAME[kp.from]} → ${KP_NAME[kp.to]}</p><p style="margin-top:14px"><b>Krok ${kp.step + 1} z ${legs.length}</b></p><h3>${legs[kp.step].t}</h3></div>
+      <div class="kp-two"><button class="sec" id="kpPrev">Wstecz</button><button id="kpNext">${last ? 'Jestem na miejscu' : 'Dalej'}</button></div>`;
+    $('#kpPrev').onclick = () => { kp.step--; renderKampus(); };
+    $('#kpNext').onclick = () => { if (last) kpArrive(); else { kp.step++; renderKampus(); } };
+    return;
+  }
+  const row = (k, name, top) => `<div class="kp-row" style="top:${top}px" role="group" aria-label="${name}"><span>${name}</span>${['G','A','B','C'].map(id =>
+    `<button data-kp="${k}" data-id="${id}" aria-pressed="${kp[k] === id}" aria-label="${name}: ${KP_NAME[id]}">${id === 'G' ? 'Brama' : id}</button>`).join('')}</div>`;
+  box.innerHTML = row('from', 'Skąd', 630) + row('to', 'Dokąd', 678) + (legs
+    ? `<div class="kp-card"><h3>${KP_NAME[kp.from]} → ${KP_NAME[kp.to]}, ok. ${kpMin(kp.from, kp.to)} min</h3><ol>${legs.map((l, i) => `<li><b>${i + 1}</b>${l.t}</li>`).join('')}</ol></div>`
+    : '<div class="kp-card"><h3>Dokąd idziesz?</h3>Dotknij budynku na planie albo wybierz cel powyżej.</div>')
+    + `<div class="kp-two"><button id="kpGo" ${legs ? '' : 'disabled'}>Rozpocznij nawigację</button></div>`;
+  box.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => kpPick(b.dataset.kp, b.dataset.id));
+  $('#kpGo').onclick = () => { kp.step = 0; renderKampus(); };
+}
+function kpArrive(){
+  const { to, room, ret } = kp;
+  store.set('zs_here', to === 'G' ? null : { b:to, f:0, t:Date.now() });
+  toast('Jesteś na miejscu: ' + KP_NAME[to]);
+  if (to === 'G') { show('start'); return; }
+  if (room) { navigateTo(room); mapReturn = ret; return; }   // dalej trasa do sali, od wejścia do budynku
+  openFloor(to + '0');
+}
+$('#openKampus').onclick = () => openKampus();
+$('#kpBack').onclick = () => {
+  if (kp.step >= 0) { kp.step = -1; renderKampus(); return; }
+  if (kp.room) { const { room, ret } = kp; navigateTo(room); mapReturn = ret; return; }
+  show(kp.ret === 'map' || kp.ret === 'kampus' ? 'plan' : kp.ret);
+};
 
 /* ---------- konto i ulubione: baza Supabase albo tryb lokalny ---------- */
 // Gdy w config.js są dane projektu Supabase, konta i ulubione są w bazie (logowanie linkiem na mail studencki).
@@ -525,7 +675,7 @@ $('#fab').onclick = () => $('#chat').classList.toggle('on');
 $('#chatX').onclick = closeChat;
 document.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => {
   const a = b.dataset.chat; closeChat();
-  if (a === 'search') { show('start'); qs.focus(); } else show(a);
+  if (a === 'search') { show('start'); qs.focus(); } else if (a === 'kampus') openKampus(); else show(a);
 });
 
 /* ---------- dopasowanie do ekranu ---------- */
