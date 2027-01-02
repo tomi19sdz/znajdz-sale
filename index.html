@@ -395,6 +395,25 @@ document.querySelectorAll('.chip').forEach(c => c.onclick = () => { setFilter(c.
 /* ---------- mapy i trasy ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+/* przesuwa kropkę po punktach trasy: pauza na starcie, potem ok. 80 px/s, krótki postój na zakrętach */
+function moveDot(dot, pts){
+  const keys = [[0, pts[0]], [900, pts[0]]]; let t = 900;
+  for (let i = 1; i < pts.length; i++) {
+    t += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]) / 80 * 1000;
+    keys.push([t, pts[i]], [t += 100, pts[i]]);
+  }
+  let start;
+  requestAnimationFrame(function frame(now){
+    if (!dot.isConnected) return;   // mapa została narysowana od nowa
+    if (start === undefined) start = now;
+    const e = Math.max(0, now - start), j = keys.findIndex(k => k[0] > e);
+    const [t0, p] = keys[j < 0 ? keys.length - 1 : j - 1], [t1, q] = j < 0 ? [t0, p] : keys[j];
+    const u = t1 > t0 ? (e - t0) / (t1 - t0) : 0;
+    dot.setAttribute('cx', p[0] + (q[0] - p[0]) * u);
+    dot.setAttribute('cy', p[1] + (q[1] - p[1]) * u);
+    if (j >= 0) requestAnimationFrame(frame);
+  });
+}
 function drawFloor(b, f, target){
   const svg = $('#mapSvg'); svg.innerHTML = '';
   el('defs', {}, svg).innerHTML = '<marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#0E746E" stroke-width="2"/></marker>';
@@ -412,7 +431,7 @@ function drawFloor(b, f, target){
   });
   if (target) {
     el('polyline', {points:target.path.map(p => p.join(',')).join(' '), class:'route', 'marker-end':'url(#arr)'}, svg);
-    const [sx, sy] = target.path[0]; el('circle', {cx:sx, cy:sy, r:7, class:'me'}, svg);
+    const [sx, sy] = target.path[0]; moveDot(el('circle', {cx:sx, cy:sy, r:7, class:'me'}, svg), target.path);
   }
 }
 function setHead(b, f){ $('#mapB').textContent = B[b]; $('#mapF').textContent = f === 0 ? 'Parter' : 'Piętro ' + f; }
@@ -525,7 +544,8 @@ function drawKampus(legs){
   el('polyline', {points:[legs[0].p, ...legs.map(l => l.q)].map(p => p.join(',')).join(' '), class:'route', 'marker-end':'url(#kpArr)'}, svg);
   const l = legs[Math.max(0, kp.step)];
   if (kp.step >= 0) el('line', {x1:l.p[0], y1:l.p[1], x2:l.q[0], y2:l.q[1], class:'leg'}, svg);
-  el('circle', {cx:l.p[0], cy:l.p[1], r:8, class:'me'}, svg);
+  const dot = el('circle', {cx:l.p[0], cy:l.p[1], r:8, class:'me'}, svg);
+  if (kp.step >= 0) moveDot(dot, [l.p, l.q]);
 }
 function renderKampus(){
   const legs = kp.to ? kpLegs(kp.from, kp.to) : null, box = $('#kpBottom');
