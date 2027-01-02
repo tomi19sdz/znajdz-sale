@@ -128,6 +128,7 @@ button{cursor:pointer}
 .kp-two button{height:62px;border-radius:12px;font-size:18px;flex:1;background:var(--teal);color:#fff}
 .kp-two button.sec{background:none;border:1px solid var(--teal);color:var(--teal)}
 .kp-two button:disabled{opacity:.4;cursor:default}
+.navcard li b.done{background:var(--teal);border-color:var(--teal);color:#fff}
 .navcard li .kp-link{height:26px;margin:-5px 0;padding:0 10px;border-radius:99px;background:var(--teal);color:#fff;font-size:12px;white-space:nowrap}
 /* profil */
 .pcard{position:absolute;left:41px;top:209px;width:372px;height:152px;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:18px}
@@ -396,7 +397,7 @@ document.querySelectorAll('.chip').forEach(c => c.onclick = () => { setFilter(c.
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
 /* przesuwa kropkę po punktach trasy: pauza na starcie, potem ok. 80 px/s, krótki postój na zakrętach */
-function moveDot(dot, pts){
+function moveDot(dot, pts, onStep){
   const keys = [[0, pts[0]], [900, pts[0]]]; let t = 900;
   for (let i = 1; i < pts.length; i++) {
     t += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]) / 80 * 1000;
@@ -411,8 +412,16 @@ function moveDot(dot, pts){
     const u = t1 > t0 ? (e - t0) / (t1 - t0) : 0;
     dot.setAttribute('cx', p[0] + (q[0] - p[0]) * u);
     dot.setAttribute('cy', p[1] + (q[1] - p[1]) * u);
+    // 1 = w drodze, 2 = minięty pierwszy zakręt, 3 = cel
+    if (onStep) onStep(j < 0 ? 3 : pts.length > 2 && e >= keys[2][0] ? 2 : 1);
     if (j >= 0) requestAnimationFrame(frame);
   });
+}
+/* odhacza kółka 1, 2, 3 na karcie trasy */
+function markSteps(n){
+  document.querySelectorAll('#mapBottom .navcard li b').forEach((b, i) => b.classList.toggle('done', i < n));
+  const where = document.querySelector('#mapBottom .navcard .meta span');
+  if (n === 3 && where) where.textContent = 'Jesteś na miejscu';
 }
 function drawFloor(b, f, target){
   const svg = $('#mapSvg'); svg.innerHTML = '';
@@ -431,7 +440,7 @@ function drawFloor(b, f, target){
   });
   if (target) {
     el('polyline', {points:target.path.map(p => p.join(',')).join(' '), class:'route', 'marker-end':'url(#arr)'}, svg);
-    const [sx, sy] = target.path[0]; moveDot(el('circle', {cx:sx, cy:sy, r:7, class:'me'}, svg), target.path);
+    const [sx, sy] = target.path[0]; moveDot(el('circle', {cx:sx, cy:sy, r:7, class:'me'}, svg), target.path, markSteps);
   }
 }
 function setHead(b, f){ $('#mapB').textContent = B[b]; $('#mapF').textContent = f === 0 ? 'Parter' : 'Piętro ' + f; }
